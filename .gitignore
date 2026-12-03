@@ -1,0 +1,48 @@
+# ---- Secrets & Firebase config (Lab 7.1: keys out of the repository) ----
+env.json
+.env
+lib/firebase_options.dart
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+macos/Runner/GoogleService-Info.plist
+firebase_app_id_file.json
+
+# ---- Miscellaneous ----
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# ---- IntelliJ / Android Studio ----
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# ---- Flutter / Dart / Pub ----
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+
+# ---- Symbolication / obfuscation ----
+app.*.symbols
+app.*.map.json
+
+# ---- Android Studio release builds ----
+/android/app/debug
+/android/app/profile
+/android/app/release

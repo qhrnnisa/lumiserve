@@ -1,0 +1,31 @@
+name: Flutter CI
+
+on: [push, pull_request]
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # firebase_options.dart and env.json are git-ignored.
+      # Re-create them from encrypted repository secrets.
+      - name: Restore git-ignored config
+        run: |
+          echo "${{ secrets.FIREBASE_OPTIONS_B64 }}" \
+            | base64 -d > lib/firebase_options.dart
+          echo '{"APP_ENV":"ci"}' > env.json
+
+      - run: flutter pub get
+
+      - run: flutter analyze --no-fatal-infos
+
+      # Tests use MockFirebaseAuth / FakeFirebaseFirestore — no live credentials.
+      - run: flutter test --coverage
+
+      - run: flutter build apk --debug --dart-define-from-file=env.json

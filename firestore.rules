@@ -1,0 +1,39 @@
+rules_version = '2';
+
+// LumiServe — Cloud Firestore security rules
+// Only logged-in users can use the database, and each user can only
+// read / create / update / delete their OWN services.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(data) {
+      return signedIn() && data.ownerId == request.auth.uid;
+    }
+
+    function validService(data) {
+      return data.keys().hasAll(['ownerId', 'title', 'description', 'iconKey', 'colorValue'])
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 60
+        && data.description is string && data.description.size() >= 10 && data.description.size() <= 300
+        && data.iconKey is string
+        && data.colorValue is int;
+    }
+
+    match /services/{serviceId} {
+      allow read:   if isOwner(resource.data);
+      allow create: if isOwner(request.resource.data) && validService(request.resource.data);
+      allow update: if isOwner(resource.data)
+                    && request.resource.data.ownerId == resource.data.ownerId
+                    && validService(request.resource.data);
+      allow delete: if isOwner(resource.data);
+    }
+
+    // Deny everything else.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
