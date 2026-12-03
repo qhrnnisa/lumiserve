@@ -1,6 +1,9 @@
 name: Flutter CI
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 jobs:
   build-test:
@@ -13,19 +16,36 @@ jobs:
           channel: stable
           cache: true
 
-      # firebase_options.dart and env.json are git-ignored.
-      # Re-create them from encrypted repository secrets.
+      # firebase_options.dart and env.json are git-ignored (keys stay out of Git).
+      # Use the encrypted secret if it exists; otherwise create a placeholder
+      # file so the app compiles. Tests use MockFirebaseAuth /
+      # FakeFirebaseFirestore, so no real Firebase keys are needed in CI.
       - name: Restore git-ignored config
+        env:
+          FIREBASE_OPTIONS_B64: ${{ secrets.FIREBASE_OPTIONS_B64 }}
         run: |
-          echo "${{ secrets.FIREBASE_OPTIONS_B64 }}" \
-            | base64 -d > lib/firebase_options.dart
+          if [ -n "$FIREBASE_OPTIONS_B64" ]; then
+            echo "$FIREBASE_OPTIONS_B64" | base64 -d > lib/firebase_options.dart
+          else
+            cat > lib/firebase_options.dart <<'EOF'
+          import 'package:firebase_core/firebase_core.dart';
+
+          class DefaultFirebaseOptions {
+            static FirebaseOptions get currentPlatform => const FirebaseOptions(
+                  apiKey: 'ci-placeholder',
+                  appId: 'ci-placeholder',
+                  messagingSenderId: 'ci-placeholder',
+                  projectId: 'ci-placeholder',
+                );
+          }
+          EOF
+          fi
           echo '{"APP_ENV":"ci"}' > env.json
 
       - run: flutter pub get
 
       - run: flutter analyze --no-fatal-infos
 
-      # Tests use MockFirebaseAuth / FakeFirebaseFirestore — no live credentials.
-      - run: flutter test --coverage
+      - run: flutter test
 
       - run: flutter build web --dart-define-from-file=env.json
