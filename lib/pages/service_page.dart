@@ -280,7 +280,7 @@ class _ServicePageState extends State<ServicePage> {
     final email = user.email ?? 'User';
     return SliverAppBar(
       pinned: true,
-      expandedHeight: 230,
+      expandedHeight: 270,
       backgroundColor: AppColors.ink,
       foregroundColor: Colors.white,
       title: const Row(
@@ -307,7 +307,8 @@ class _ServicePageState extends State<ServicePage> {
           decoration: const BoxDecoration(gradient: AppColors.heroGradient),
           child: SafeArea(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, kToolbarHeight + 8, 20, 20),
+              padding:
+                  const EdgeInsets.fromLTRB(20, kToolbarHeight + 8, 20, 20),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.end,
                 crossAxisAlignment: CrossAxisAlignment.start,

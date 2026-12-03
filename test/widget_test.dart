@@ -46,6 +46,8 @@ void main() {
       await tester.pumpWidget(buildApp(home: const HomePage()));
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(find.text('New User Account'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('New User Account'));
       await tester.pumpAndSettle();
 
@@ -57,6 +59,8 @@ void main() {
       await tester.pumpWidget(buildApp(home: const HomePage()));
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(find.text('Login'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Login'));
       await tester.pumpAndSettle();
 
